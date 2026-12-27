@@ -1,22 +1,25 @@
 \chapter{Vue}
 \label{ch:vue}
 
-\textit{Vue} será el framework específico que usemos para montar nuestro servidor \textit{frontend}. Este usa archivos con extensión propia, \path{.vue}, que mezclan HTML, CSS Y JS (TS en nuestro caso) en un mismo lugar, haciéndolo todo más sencillo.
+\textit{Vue} será el framework específico que usemos para montar nuestro servidor \textit{frontend}. 
+Este usa archivos con extensión propia, \path{.vue}, que mezclan HTML, CSS Y JS (TS en nuestro caso) en un mismo lugar, haciéndolo todo más sencillo.
 
 \section{Instalación de Vue}
 \label{sec:vue_Install}
-Empezaremos creando un proyecto vue. Para ello, navegaremos a la carpeta padre en la que vayamos a guardarlo. Ahí ejecutaremos los siguientes comandos:
+Empezaremos creando un proyecto vue. Para ello, navegaremos a la carpeta padre en la que vayamos a guardarlo. 
+Ahí ejecutaremos los siguientes comandos:
 
 \begin{warning}
-    Esto funciona como con \textbf{git clone}, si quieres que todos los ficheros del proyecto estén dentro de la carpeta \path{/ruta/padre/vue-test}, tendrás que lanzar el comando en la carpeta \path{/ruta/padre}    
+    Esto funciona como con \textbf{git clone}, si quieres que todos los ficheros del proyecto estén dentro de la carpeta \path{/ruta/padre/vue-test}, 
+    tendrás que lanzar el comando en la carpeta \path{/ruta/padre}    
 \end{warning}
 
 \begin{terminal}
-    user@localhost: ~ $ npm create vue@latest
+$ npm create vue@latest
 
-    Need to install the following packages:
-    create-vue@3.xx.x
-    Ok to proceed? (y)
+Need to install the following packages:
+create-vue@3.xx.x
+Ok to proceed? (y)
 \end{terminal}
 
 Si por lo que sea ya tenías el paquete \path{create-vue} instalado, el resultado anterior no te saldrá, saltará directamente al \textit{CLI} interactivo que tiene. Si tienes la misma salida que aparece arriba, una vez le des permiso para instalar el paquete, acabarás en el mismo sitio.
@@ -41,6 +44,7 @@ Ahora vamos a ir poco a poco:
 Bien, una vez atravesados todos estos pasos, el comando debería terminar. Las últimas líneas de la salida deberían ser algo así:
 
 \begin{terminal}
+    $
     Scaffolding project in /ruta/padre/test-vue...
     Done. Now run:
 
@@ -94,17 +98,23 @@ Como verás, este \path{package.json} es bastante más complejo que el que habí
     Para iniciar el repositorio, ejecuta:
 
     \begin{terminal}
-        user@localhost: ~ $ git init
-        Inicializado repositorio Git vacio en /ruta/padre/test-vue/.git/
-        
-        user@localhost: ~ $ git add .gitignore
-        
-        user@localhost: ~ $ git commit -m 'init'
-        [master (commit-raíz) 570ee64] init
-            1 file changed, 39 insertions(+)
-            create mode 100644 .gitignore
+$ git init
+Inicializado repositorio Git vacio en /ruta/padre/test-vue/.git/
+    \end{terminal}
+
+    \begin{terminal}
+$ git add .gitignore
+    \end{terminal}
+
+    \begin{terminal}
+$ git commit -m 'init'
+
+[master (commit-raíz) 570ee64] init
+    1 file changed, 39 insertions(+)
+    create mode 100644 .gitignore
     \end{terminal}
 \end{advice}
+
 
 \section{Los scripts en la aplicación}
 \label{sec:vue_scripts}
@@ -114,11 +124,11 @@ Voy a repetirme un poco con respecto a la introducción: si has usado \textit{ba
 Cuando trabajemos con vue (y con Node), vamos a tener que coordinar el IDE con la terminal. Es muy parecido a trabajar con \textit{maven}, si has hecho POO (Si no atiende, que ya lo verás): programaremos la aplicación en \textit{Intellij idea}, pero para \enquote{compilarla} y ejecutarla tendremos que ir a la terminal, con los siguientes comandos:
 
 \begin{terminal}
-    #Empaquetar toda la aplicación en un .jar 
-    user@localhost: ~ $ mvn package
+    $ mvn package #Empaquetar toda la aplicación en un .jar 
+\end{terminal}
 
-    #Ejecutar el .jar empaquetado
-    user@localhost: ~ $ java -jar /path/to/file.jar
+\begin{terminal}
+    $ java -jar /path/to/file.jar #Ejecutar el .jar empaquetado
 \end{terminal}
 
 Pues de la misma manera, usaremos la terminal para validar el TS y lanzar nuestro servidor. Iniciaremos cada comando con \textbf{npm run}, y escribiremos el nombre del \textit{script} que corresponda en cada momento. Ya te adelanto que no vamos a usar todos; de hecho, solo vamos a usar estos dos:
@@ -134,7 +144,7 @@ Pues de la misma manera, usaremos la terminal para validar el TS y lanzar nuestr
 Ahora que todas las dependencias deberían estar instaladas, lancemos nuestro servidor para disfrutar de lo que hemos conseguido hasta ahora:
 
 \begin{terminal}
-    user@localhost: ~ $ npm run dev
+    $ npm run dev
 
     npm notice run test-vue@0.0.0 dev
     npm notice run vite
@@ -150,7 +160,7 @@ Ahora que todas las dependencias deberían estar instaladas, lancemos nuestro se
 \label{sec:vue_structure}
 Si abres el proyecto de Vue (la carpeta que contiene todos los ficheros) con tu IDE de confianza que soporte el desarrollo web, verás que tiene la siguiente estructura:
 \begin{terminal}
-user@localhost: ~ $ ls -la
+$ ls -la
 drwxr-xr-x. 1 user user  320 dic  9 14:10 .
 drwxr-xr-x. 1 user user   16 dic  9 13:38 ..
 -rw-r--r--. 1 user user   38 dic  9 13:38 env.d.ts
@@ -177,7 +187,7 @@ Aquí dentro podrás definir la estructura que quieras: podrás crear las subcar
 En \textbf{/src}, las cosas se complican un poco. La estructura que encontrarás tampoco es que sea obligatoria, pero sí que es recomendable. Dentro de esta carpeta, la estructura de archivos es la siguiente:
 
 \begin{terminal}
-user@localhost: ~ $ ls -la
+$ ls -la
 drwxr-xr-x. 1 mrica mrica   94 dic  9 13:38 .
 drwxr-xr-x. 1 mrica mrica  320 dic  9 14:10 ..
 -rw-r--r--. 1 mrica mrica 1,4K dic  9 13:38 App.vue
