@@ -1,0 +1,154 @@
+\chapter{CSS}
+\label{ch:css}
+
+Con respecto al CSS, me reiteraré en lo dicho antes del HTML: el código es el mismo que vais a poder encontrar por internet, todo lo que veáis se aplicará. A nivel de bibliografía, la página que más me gusta es \hyperlink{https://www.w3schools.com/css/}{W3 Schools} (basta con buscar en cualquier buscador una propiedad css, el enlace suele estar de los primeros). 
+Pero bueno, vamos con un tutorial rápido de las clases
+
+\section{Relacionar el template con los estilos}
+Veamos un código de ejemplo de vue. Crearemos un contenedor div con el fondo rojo y que cubra toda la pantalla:
+
+\begin{vuecode}
+<template>
+    <div class="parentContainer">
+    </div>
+</template>
+
+<style scoped>
+    .parentContainer {
+        width: 100dvw;
+        height: 100dvh;
+
+        background-color: red;
+    }
+</style>p
+\end{vuecode}
+
+En el código, hemos creado un contenedor \textit{div} de la clase "parentContainer". Luego, hemos definido esa clase en el bloque de estilos, relacionando así todos los estilos que incluyamos en ella con el contenedor.
+Esos estilos incluidos son los mínimos para conseguir lo que se quería:
+\begin{itemize}
+    \item \path{backgroud-color:} fija el color del fondo al indicado. Hay unos cuantos definidos con lenguaje natural, pero siempre puedes recurrir a RGB o RGBA si necesitas alguno que no esté (de hecho, sueles tener que recurrir a estas definiciones)
+
+    \item \path{width} y \path{height:}  fija el ancho del componente. Aquí podrías poner un valor fijo (por ejemplo, 200px), pero nosotros hemos usado un valor \textit{responsive}, relativo en este caso al dispositivo en el que se renderice.
+
+    \textit{dvw} viene de \textbf{D}evice \textbf{V}iewport \textbf{W}idth, o sea, el ancho del lienzo sobre el que se está dibujando. De igual forma \textit{dvh} viene de \textbf{D}evice \textbf{V}iewport \textbf{H}eight.
+
+    El número que acompaña a la unidad es un porcentaje, e implica que la anchura o altura del elemento será un 100\% de la anchura del \textit{canvas} del dispositivo en el que se ha cargado la página.
+
+    En el diseño \textit{responsive} también tenemos la unidad \enquote{\%}. Esa va a ser la unidad indicada para la mayoría de los casos, ya que representa una cantidad porcentual con respecto a la misma medida del padre. Así, \path{width:} 80\% se resolverá dándole al componente una anchura igual al 80\% de la anchura de su padre.
+\end{itemize}
+
+También puedes asignarle varias clases a un mismo contenedor. Esto viene bien si necesitas una funcionalidad que sea muy generalizable, pero también necesitas ciertos comportamientos específicos.
+
+Esto creo que se ve muy bien con el texto: Cada vez que pones una etiqueta <p>, <h1>, etc, el navegador le dará un margen por defecto tanto arriba como abajo. Sin embargo, por lo general, suele ser buena idea eliminar estos márgenes por defecto, ya que suelen ser exageradamente grandes, y tienden a aumentar o disminuir con respecto al tamaño de la letra. Por eso, un ejemplo de un bloque <p> asignado a varias clases sería este:
+
+\begin{vuecode}
+<template>
+    <div>
+        <h1 class="marginless bold"> índice </h1>
+        <p class="marginless normal"> Texto de prueba </p>
+    </div>
+</template>
+
+<style scoped>
+    .marginless {
+        margin: 0px;
+    }
+
+    .bold {
+        font-wheight: 800;
+    }
+
+    .normal {
+        font-weight: 400;
+    }
+</style>p
+\end{vuecode}
+
+Como habrás podido notar, las clases se separan con espacios. En este ejemplo puedes ver cómo le hemos quitado los márgenes tanto a la cabecera como al texto de abajo, pero no hemos tenido que duplicar el código que lo lleva a cabo.
+
+El último elemento relaccionado con la asignación de clases que quiero ver toca de forma transversal las tres tecnologías: podemos asignar clases en función del estado del TS. Eso nos permitirá cambiar la apariencia de la página, en tiempo real, sin duplicar los contenedores.
+
+\begin{vuecode}
+<script setup lang="ts">
+    import { ref } from 'Vue';
+    const check1 = ref<boolean>(true);
+</script>
+
+<template>
+    <div :class="['always', check1 ? 'show' : '', check1 != true ? 'hide' : '']">
+    </div>
+</template>
+
+<style scoped>
+    .always {
+        background-color: red;
+    }
+
+    .show {
+        display: flex;
+    }
+
+    .hide {
+        display: none;
+    }
+</style>p
+\end{vuecode}
+
+En este caso, el contenedor que hemos creado irá actualizando las clases a las que pertenece en función de las comparaciones TS que vayan ocurriendo. 
+Esto se hace a través de un operador ternario (también presente en Java), que permitirá asignar un string si que valida la condición (la mitad de la izquierda, antes de los ':'), y otro si no (la mitad de la derecha, después de los ':').
+
+\section{CSS responsive}
+\label{sec:cs_media}
+
+El diseño de fijar tamaños en función a otros y, en última instancia, al dispositivo, es, sin duda, muy útil. Con él se puede llegar lejos, pero no tanto como necesitaríamos.
+
+Habrá muchos casos y situaciones en las que será el propio esquema de la página el que tendrá que cambiar. Tendremos que convertir algunas filas en columnas, e incluso aumentar o reducir el ancho (alto también, pero es mucho menos frecuente) relativo de algunos componentes. Por ejemplo, no es lo mismo el 80\% de 600px que el de 4000px. Estaría muy bien poder apurar los bordes (\path{width: 95}\%) en pantallas chiquititas, que normalmente se corresponderán con las de dispositivos móviles, y eliminar todo el espacio que sobra en pantallas más grandes (\path{width: 70}\%), porque componentes extremadamente anchos también pueden resultar difíciles de interpretar.
+
+Ante esta problemática, vengo a enseñarte la luz: los condicionales \path{@media}. Con ellos podremos bloquear o cambiar ciertas propiedades en función de condiciones que pongamos. Te pongo un ejemplo:
+
+\begin{vuecode}
+<template>
+    <div class="mediaTest">
+    </div>
+</template>
+
+<style scoped>
+    .mediaTest {
+        width: 95%;
+
+        @media(min-width: 600px) {
+            width: 70%;
+        }
+    }
+</style>
+\end{vuecode}
+
+En este código ponemos una anchura base del componente (95\%). Después, añadimos una condición: si la anchura de la pantalla supera los 600px (de ahí el \textit{min-width}, pues se exige que tenga como mínimo esa cantidad de píxeles en horizontal), sobreescribiremos el valor de la anchura, que pasará a ser del 60\%.
+
+Primo hermano de este condicional tenemos el \textit{max-width}, para aplicar ciertos estilos en pantallas que \textbf{no lleguen} a la cantidad indicada de píxeles.
+
+También tenemos otra familia de condiciones, que validarán si la pantalla está en modo \textit{landscape} (horizontal) o \textit{portrait} (vertical). (Un truco: la inmensísima mayoría de las pantallas \textit{portrait} son dispositivos móviles).
+
+\begin{vuecode}
+<template>
+    <div class="mediaTest">
+        <h1> A </h1>
+        <h1> B </h1>
+    </div>
+</template>
+
+<style scoped>
+    .mediaTest {
+        width: 95%;
+
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: flex-start;
+
+        @media(orientation: portrait) {
+            flex-direction: column;
+        }
+    }
+</style>
+\end{vuecode}
