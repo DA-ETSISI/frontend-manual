@@ -1,0 +1,12 @@
+_minted/*
+*.aux
+*.fdb_latexmk
+*.fls
+*.listing
+*.log
+*.out
+*.pdf
+*.gz
+*.toc
+
+Capitulos/*.aux
