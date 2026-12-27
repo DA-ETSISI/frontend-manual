@@ -32,7 +32,7 @@ const router = createRouter({
 export default router;
 \end{tscode}
 
-Como verás, tenemos un \textit{array} de rutas con una serie de configuraciones. Nos interesa, en cada ítem, los valores \path{path} y \path{component}. El primero se corresponderá con la URL que el navegador debe pedir (a partir del dominio, la url \enquoute{\url{/}} de nuestra página web, por ejemplo, será \url{etsisi.da.upm.es/}, o lo que es lo mismo \url{etsisi.da.upm.es}). El segundo es el componente que servirá el router cuando se le pida la ya mencionada URL (nota que hay que importar los componentes antes de poder usarlos).
+Como verás, tenemos un \textit{array} de rutas con una serie de configuraciones. Nos interesa, en cada ítem, los valores \path{path} y \path{component}. El primero se corresponderá con la URL que el navegador debe pedir (a partir del dominio, la url \enquote{\url{/}} de nuestra página web, por ejemplo, será \url{etsisi.da.upm.es/}, o lo que es lo mismo \url{etsisi.da.upm.es}). El segundo es el componente que servirá el router cuando se le pida la ya mencionada URL (nota que hay que importar los componentes antes de poder usarlos).
 
 Sin embargo, esto no va a ser suficiente. Ajustar esta configuración determinará el fichero que el componente del router cargará con cada URL, pero no implicará que sea el que se vea \textit{a pantalla completa}. Esto viene de que el componente del router no es más que eso, otro componente, que se montará sobre otros ya existenes. ¿Quiere esto decir que podríamos tener una cierta estructura fija, y hacer que con las redirecciones solo varíe un apartado? Sí. ¿Merece la pena? No lo tengo tan claro.
 
