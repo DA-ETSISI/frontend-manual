@@ -1,0 +1,121 @@
+\chapter{Módulos}
+\label{ch:modules}
+
+Veamos ahora un cajón desastre de lo que me queda por contar: el almacenamiento local con \textit{pinia} y las routas con \textit{vue-router}.
+
+\section{Rutas y Vue-router}
+
+Empecemos por lo más interesante: ¿cómo manejo distintas URLs dentro de mi proyecto? Pues haciendo uso del fichero \path{index.ts} que está en la ruta \path{src/router/index.ts}.
+Una vez lo abras, deberías ver una estructura tal que:
+
+\begin{tscode}
+import { createRouter, createWebHistory } from 'vue-router'
+import HomeView from '../views/HomeView.vue'
+import AboutView from '../views/AboutView.vue'
+
+const router = createRouter({
+    history: createWebHistory(import.meta.env.BASE_URL),
+    routes: [
+        {
+            path: '/',
+            name: 'home',
+            component: HomeView
+        },
+        {
+            path: '/about',
+            name: 'about',
+            component: AboutView,
+        },
+    ],
+});
+
+export default router;
+\end{tscode}
+
+Como verás, tenemos un \textit{array} de rutas con una serie de configuraciones. Nos interesa, en cada ítem, los valores \path{path} y \path{component}. El primero se corresponderá con la URL que el navegador debe pedir (a partir del dominio, la url \enquoute{\url{/}} de nuestra página web, por ejemplo, será \url{etsisi.da.upm.es/}, o lo que es lo mismo \url{etsisi.da.upm.es}). El segundo es el componente que servirá el router cuando se le pida la ya mencionada URL (nota que hay que importar los componentes antes de poder usarlos).
+
+Sin embargo, esto no va a ser suficiente. Ajustar esta configuración determinará el fichero que el componente del router cargará con cada URL, pero no implicará que sea el que se vea \textit{a pantalla completa}. Esto viene de que el componente del router no es más que eso, otro componente, que se montará sobre otros ya existenes. ¿Quiere esto decir que podríamos tener una cierta estructura fija, y hacer que con las redirecciones solo varíe un apartado? Sí. ¿Merece la pena? No lo tengo tan claro.
+
+Yo aquí te voy a enseñar a desactivar todo lo demás y dejar el rotuer \textit{a pantalla completa}, pero si quieres experimentar con otras posibilidades, me parecerá genial.
+
+Pero bueno, a destrozar que hemos venido.
+
+Vamos a nuestro fichero \path{App.vue}. En él, dependiendo de la versión que tengas, te encontrarás una estructura u otra, pero lo que sí que verás es el componente \textbf{<RouterView/>}. Bien, pues ese es el único componente que debemos dejar. Todo lo demás habrá que eliminarlo.
+
+Eliminamos todos los imports inecesarios de \textit{<script>}, y todos los estilos innecesarios de <style>, así como la etiqueta \textit{scoped} de dicho elemento. Deberías quedarte con un código similar a este:
+
+\begin{vuecode}
+<script setup lang="ts">
+    import { RouterView } from 'vue-router'
+</script>
+
+<template>
+    <RouterView />
+</template>
+
+<style>
+    html, body {
+        margin: 0px;
+        padding: 0px;
+        width: 100dvw;
+        height: 100dvh;
+    }
+</style>
+\end{vuecode}
+
+¡Perfecto! Ya tienes tu página limpita, lista y preparada para empezar. ¡Diviértete!
+
+\begin{info}
+    Si dudas sobre cómo dejarle cambiar la url al usuario fácilmente, puedes usar esta linea de TS:
+   
+   \begin{tscode}
+import router from './router';
+router.push("/path/to/show");
+   \end{tscode} 
+
+   Puedes colocarla en una función y llamar a esa función cuando se de una condición específica (por ejemplo, que se pulse un botón). 
+\end{info}
+
+\section{Pinia}
+Como ya habíamos adelantado al principio del documento, el módulo de \textit{Pinia} permite almacenar ciertos datos que se consideran transverlales a toda la aplicación.
+Esto se consigue mediante \textit{stores}, que con como cápsulas que contendrán ciertos puntos de información. Usar correctamente los \textit{stores} permitirá compartimentar la aplicación, haciéndola más modular y facilitando el desarrollo según esta vaya creciendo.
+
+\begin{danger}
+Los \textit{stores} de \textit{Pinia} tan solo guardan la información en memoria. Esto quiere decir que una recarga de la página, o cerrar y abrir el navegador o pestaña limpiarán toda la información que hubiese.
+\end{danger}
+
+Un \textit{store} promedio de \textit{Pinia} debería ir metido en un archivo \path{.ts} con su nombre, y tener una forma similar a esta:
+
+\begin{tscode}
+import { ref, computed } from 'vue'
+import { defineStore } from 'pinia'
+
+export const useTokenStore = defineStore('userToken', () => {
+    const token = ref("");
+    
+    function setToken(newToken: string) {
+        token.value = newToken;
+    }
+
+    return { token, setToken };
+})
+
+\end{tscode}
+
+Este en concreto es un \textit{store} que gestiona el Token de un usuario, para su autenticación. Guarda el token en una variable, y expone una función para cambiarlo. Así, cualquier página que necesitase el token para autenticarse con el servidor podría hacerlo de la siguiente manera:
+
+\begin{vuecode}
+<script setup lang="ts">
+    import { useTokenStore } from './stores/token';
+
+    const tokenStore = useTokenStore();
+
+    function login(token: string) {
+        tokenStore.setToken(token);
+    }
+    
+    function doSomethingAuthRelated() {
+        sendToServer(data, tokenStore.token);
+    }
+</script>
+\end{vuecode}
