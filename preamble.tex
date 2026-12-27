@@ -1,3 +1,7 @@
+% ============================================================
+%  PREÁMBULO — Manual Wordpress DAETSISI
+% ============================================================
+
 % --- Encoding & language ---
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -8,13 +12,7 @@
 \usepackage{float}
 \usepackage{wrapfig}
 \usepackage{url}
-\usepackage[autostyle=true]{csquotes}
-\usepackage{caption} 
-
-% --- ...resto de paquetes... ---
-
-% --- Hyperlinks ---
-\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
 
 % --- Graphics & diagrams ---
 \usepackage{graphicx}
@@ -30,20 +28,29 @@
 \usepackage{amsmath,amssymb}
 
 % --- Code listings ---
-\usepackage{listings}
+% Orden importa: xcolor → listings → minted → tcolorbox → tcbuselibrary → usemintedstyle
 \usepackage{xcolor}
-\usepackage{minted}                 % ← minted PRIMERO
-\usemintedstyle{monokai}            % ← estilo global
-\usepackage[most]{tcolorbox}        % ← tcolorbox DESPUÉS
-\tcbuselibrary{minted}              % ← ahora sí, minted ya está cargado
+\usepackage{listings}
+\usepackage{minted}
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{minted}
+\usemintedstyle{monokai}
+\usepackage[autostyle=true]{csquotes}   % después de minted (fvextra)
 \usepackage{fontawesome5}
+
+% --- Hyperlinks (ANTES de cleveref) ---
+\usepackage[hidelinks]{hyperref}
+
+% --- Cross-references (DESPUÉS de hyperref) ---
 \usepackage[spanish]{cleveref}
 
+% --- Colores personalizados ---
 \definecolor{codegreen}{rgb}{0,0.6,0}
 \definecolor{codegray}{rgb}{0.5,0.5,0.5}
 \definecolor{codepurple}{rgb}{0.58,0,0.82}
 \definecolor{backcolour}{rgb}{0.95,0.95,0.92}
 
+% --- Estilo de listings (para terminal, json) ---
 \lstdefinestyle{mystyle}{
     backgroundcolor=\color{backcolour},
     commentstyle=\color{codegreen},
@@ -61,78 +68,58 @@
 \lstset{style=mystyle}
 \renewcommand{\lstlistingname}{Código}
 
-% --- Hyperlinks ---
-\usepackage[hidelinks]{hyperref}
-
-% --- Boxes ---
-% --- Info (azul) ---
+% --- Cajas de aviso ---
 \newtcolorbox{info}{
-    colback=blue!5!white,      % fondo
-    colframe=blue!60!black,    % borde
-    fonttitle=\bfseries,
-    title={\faInfoCircle\ Información},
-    boxrule=0.5pt,
-    arc=2mm,
+    colback=blue!5!white, colframe=blue!60!black,
+    fonttitle=\bfseries, title={\faInfoCircle\ Información},
+    boxrule=0.5pt, arc=2mm,
     left=3mm, right=3mm, top=2mm, bottom=2mm,
 }
 
-% --- Aviso (naranja) ---
 \newtcolorbox{warning}{
-    colback=orange!5!white,
-    colframe=orange!70!black,
-    fonttitle=\bfseries,
-    title={\faExclamationTriangle\ Aviso},
-    boxrule=0.5pt,
-    arc=2mm,
+    colback=orange!5!white, colframe=orange!70!black,
+    fonttitle=\bfseries, title={\faExclamationTriangle\ Aviso},
+    boxrule=0.5pt, arc=2mm,
     left=3mm, right=3mm, top=2mm, bottom=2mm,
 }
 
-% --- Consejo (verde) ---
 \newtcolorbox{advice}{
-    colback=green!5!white,
-    colframe=green!50!black,
-    fonttitle=\bfseries,
-    title={\faLightbulb\ Consejo},
-    boxrule=0.5pt,
-    arc=2mm,
+    colback=green!5!white, colframe=green!50!black,
+    fonttitle=\bfseries, title={\faLightbulb\ Consejo},
+    boxrule=0.5pt, arc=2mm,
     left=3mm, right=3mm, top=2mm, bottom=2mm,
 }
 
-% --- Peligro (rojo) ---
 \newtcolorbox{danger}{
-    colback=red!5!white,
-    colframe=red!65!black,
-    fonttitle=\bfseries,
-    title={\faSkullCrossbones\ Peligro},
-    boxrule=0.5pt,
-    arc=2mm,
+    colback=red!5!white, colframe=red!65!black,
+    fonttitle=\bfseries, title={\faSkullCrossbones\ Peligro},
+    boxrule=0.5pt, arc=2mm,
     left=3mm, right=3mm, top=2mm, bottom=2mm,
 }
 
-% --- Bash code style ---
+% --- Terminal (bash) ---
 \newtcblisting{terminal}{
     listing only,
     breakable,
     colback=black!88!white,
     colframe=black!88!white,
+    boxrule=0pt,
     arc=1mm,
     left=2mm, right=2mm, top=1.5mm, bottom=1.5mm,
     listing options={
-        language=bash,
+        language={},                        % ← sin lexer: nada se interpreta
         numbers=none,
-        mathescape=false,
-        backgroundcolor=\color{black!88!white},   % ← ESTO FALTABA
-        basicstyle=\ttfamily\small\color{white},
-        keywordstyle=\color{green!70!white},
-        stringstyle=\color{yellow!80!white},
-        commentstyle=\color{gray},
+        mathescape=false,                   % ← evita que $ abra math mode
+        backgroundcolor=\color{black!88!white},
+        basicstyle=\ttfamily\small\color{white},   % ← todo pasa por aquí
         showstringspaces=false,
         breaklines=true,
         breakatwhitespace=true,
+        tabsize=4,
     },
 }
 
-% --- JSON code style ---
+% --- JSON ---
 \lstdefinelanguage{json}{
     basicstyle=\ttfamily\small,
     morestring=[b]",
@@ -165,7 +152,7 @@
 \newtcblisting{json}{
     listing only,
     breakable,
-    colback=backcolour,                 % mismo gris claro que mystyle
+    colback=backcolour,
     colframe=backcolour,
     boxrule=0pt,
     arc=1mm,
@@ -175,8 +162,8 @@
         numbers=left,
         numberstyle=\tiny\color{codegray},
         numbersep=6pt,
-        mathescape=false,               % ← evita el problema del $ (por si acaso)
-        backgroundcolor=\color{backcolour},   % ← imprescindible: pisa mystyle
+        mathescape=false,
+        backgroundcolor=\color{backcolour},
         basicstyle=\ttfamily\small,
         showstringspaces=false,
         breaklines=true,
@@ -185,6 +172,7 @@
     },
 }
 
+% --- Vue (minted, oscuro) ---
 \newtcblisting{vuecode}{
     listing only,
     breakable,
@@ -199,10 +187,10 @@
         fontsize=\small,
         breaklines,
         bgcolor=black!88!white,
-        style=monokai,               % ← fuerza el estilo aquí
     },
 }
 
+% --- TypeScript (minted, oscuro) ---
 \newtcblisting{tscode}{
     listing only,
     breakable,
@@ -222,6 +210,7 @@
 
 % --- Headers & footers ---
 \usepackage{fancyhdr}
+\setlength{\headheight}{14pt}          % arregla el warning de fancyhdr
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\leftmark}
