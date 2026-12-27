@@ -15,14 +15,14 @@ Para empezar, necesitarás tener \href{https://nodejs.org/es}{Node.js} instalado
 Por ello, te daré un par de directrices simples: no será necesario instalar un gestor de versiones de node, aunque puede venirte bien, y \textbf{es imprescindible} que incluyas \textit{\textbf{npm}} como gestor de dependencias. Si no lo haces, no me hago responsable de las diferencias que puedas encontrar entre tu proyecto y este manual.
 
 \begin{info}
-Este manual se ha hecho con la versión 12.0.2 de Node.js instalada.
+Este manual se ha hecho con la versión 26.1.0 de Node.js instalada.
 Tener una versión distinta no debería afectar, pero si algo falla y no hay motivo aparente, prueba a cambiar a esta verssión.
 \end{info}
 
 Bien, con eso ya deberíamos estar listos. Créate una nueva carpeta, completamente vacía, en la que alojaremos el proyecto. Después, abre tu terminal de confianza, y navega hasta dicha carpeta. Ahí ejecutarás el siguiente comando:
 
 \begin{terminal}
-user@localhost:~\$ npm init -y
+$ npm init -y
 \end{terminal}
 
 Esto generará un archivo nuevo, llamado \path{package.json}. En él, puedes ver toda la información referente al proyecto de node con el que vamos a trabajar:
@@ -76,7 +76,7 @@ No tengo ningún argumento técnico a favor de \path{npm}, ni en contra de los d
 \path{npm} gestiona las dependencias, convenientemente, dentro del mismo \path{package.json} que hemos generado antes. Como el movimiento se demuestra andando, instalaremos nuestras primeras dependencias del proyecto, y así aprovechamos y estudiamos qué es lo que pasa:
 
 \begin{terminal}
-user@localhost:~\$ npm install -D typescript @types/node tsx
+$ npm install -D typescript @types/node tsx
 
 added 7 packages, and audited 8 packages in 3s
 found 0 vulnerabilities
@@ -91,7 +91,7 @@ PD: Si no has tocado la terminal desde el primer comando, no pasa nada, todo va 
 Bueno, al acabar de ejecutar este comando, notarás que hay cosas que han cambiado. De entrada, deberías ver que se ha creado una nueva carpeta, \path{node_modules}, así como un archivo llamado \path{package-lock.json}.
 
 \begin{terminal}
-user@localhost: ~\$ ls -la
+$ ls -la
 drwxr-xr-x. 1 user user  82 dic  8 22:13 .
 drwxr-xr-x. 1 user user 450 dic  8 22:18 ..
 drwxr-xr-x. 1 user user 158 dic  8 22:13 node_modules
