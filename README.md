@@ -7,6 +7,9 @@ Está enfocado al desarrollo frontend usando VueJS y Typescript, aunque se trata
 1. Introducción
 2. VueJS
 3. TypeScript
+4. Templates
+5. CSS
+6. Módulos
 
 ## Descarga el PDF compilado
 En el historial de GIT no se incluirán los PDFs compilados, ya que estos son fácilmente reconstruibles a través de LaTex. Sin embargo, sí que se incluirán estos PDFs dentro de la sección de _releases_,
