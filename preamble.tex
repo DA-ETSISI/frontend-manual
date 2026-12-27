@@ -1,0 +1,230 @@
+% --- Encoding & language ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+
+% --- Layout, floats, etc. ---
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{float}
+\usepackage{wrapfig}
+\usepackage{url}
+\usepackage[autostyle=true]{csquotes}
+\usepackage{caption} 
+
+% --- ...resto de paquetes... ---
+
+% --- Hyperlinks ---
+\usepackage[hidelinks]{hyperref}
+
+% --- Graphics & diagrams ---
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning}
+
+% --- Tables ---
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+
+% --- Math ---
+\usepackage{amsmath,amssymb}
+
+% --- Code listings ---
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{minted}                 % ← minted PRIMERO
+\usemintedstyle{monokai}            % ← estilo global
+\usepackage[most]{tcolorbox}        % ← tcolorbox DESPUÉS
+\tcbuselibrary{minted}              % ← ahora sí, minted ya está cargado
+\usepackage{fontawesome5}
+\usepackage[spanish]{cleveref}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    captionpos=b,
+    numbers=left,
+    numbersep=5pt,
+    tabsize=2,
+    showstringspaces=false
+}
+\lstset{style=mystyle}
+\renewcommand{\lstlistingname}{Código}
+
+% --- Hyperlinks ---
+\usepackage[hidelinks]{hyperref}
+
+% --- Boxes ---
+% --- Info (azul) ---
+\newtcolorbox{info}{
+    colback=blue!5!white,      % fondo
+    colframe=blue!60!black,    % borde
+    fonttitle=\bfseries,
+    title={\faInfoCircle\ Información},
+    boxrule=0.5pt,
+    arc=2mm,
+    left=3mm, right=3mm, top=2mm, bottom=2mm,
+}
+
+% --- Aviso (naranja) ---
+\newtcolorbox{warning}{
+    colback=orange!5!white,
+    colframe=orange!70!black,
+    fonttitle=\bfseries,
+    title={\faExclamationTriangle\ Aviso},
+    boxrule=0.5pt,
+    arc=2mm,
+    left=3mm, right=3mm, top=2mm, bottom=2mm,
+}
+
+% --- Consejo (verde) ---
+\newtcolorbox{advice}{
+    colback=green!5!white,
+    colframe=green!50!black,
+    fonttitle=\bfseries,
+    title={\faLightbulb\ Consejo},
+    boxrule=0.5pt,
+    arc=2mm,
+    left=3mm, right=3mm, top=2mm, bottom=2mm,
+}
+
+% --- Peligro (rojo) ---
+\newtcolorbox{danger}{
+    colback=red!5!white,
+    colframe=red!65!black,
+    fonttitle=\bfseries,
+    title={\faSkullCrossbones\ Peligro},
+    boxrule=0.5pt,
+    arc=2mm,
+    left=3mm, right=3mm, top=2mm, bottom=2mm,
+}
+
+% --- Bash code style ---
+\newtcblisting{terminal}{
+    listing only,
+    breakable,
+    colback=black!88!white,
+    colframe=black!88!white,
+    arc=1mm,
+    left=2mm, right=2mm, top=1.5mm, bottom=1.5mm,
+    listing options={
+        language=bash,
+        numbers=none,
+        mathescape=false,
+        backgroundcolor=\color{black!88!white},   % ← ESTO FALTABA
+        basicstyle=\ttfamily\small\color{white},
+        keywordstyle=\color{green!70!white},
+        stringstyle=\color{yellow!80!white},
+        commentstyle=\color{gray},
+        showstringspaces=false,
+        breaklines=true,
+        breakatwhitespace=true,
+    },
+}
+
+% --- JSON code style ---
+\lstdefinelanguage{json}{
+    basicstyle=\ttfamily\small,
+    morestring=[b]",
+    stringstyle=\color{codepurple},
+    showstringspaces=false,
+    breaklines=true,
+    breakatwhitespace=true,
+    literate=
+     *{0}{{{\color{blue}0}}}{1}
+      {1}{{{\color{blue}1}}}{1}
+      {2}{{{\color{blue}2}}}{1}
+      {3}{{{\color{blue}3}}}{1}
+      {4}{{{\color{blue}4}}}{1}
+      {5}{{{\color{blue}5}}}{1}
+      {6}{{{\color{blue}6}}}{1}
+      {7}{{{\color{blue}7}}}{1}
+      {8}{{{\color{blue}8}}}{1}
+      {9}{{{\color{blue}9}}}{1}
+      {true}{{{\color{magenta}true}}}{4}
+      {false}{{{\color{magenta}false}}}{5}
+      {null}{{{\color{magenta}null}}}{4}
+      {:}{{{\color{black}{:}}}}{1}
+      {,}{{{\color{black}{,}}}}{1}
+      {\{}{{{\color{black}{\{}}}}{1}
+      {\}}{{{\color{black}{\}}}}}{1}
+      {[}{{{\color{black}{[}}}}{1}
+      {]}{{{\color{black}{]}}}}{1},
+}
+
+\newtcblisting{json}{
+    listing only,
+    breakable,
+    colback=backcolour,                 % mismo gris claro que mystyle
+    colframe=backcolour,
+    boxrule=0pt,
+    arc=1mm,
+    left=2mm, right=2mm, top=1.5mm, bottom=1.5mm,
+    listing options={
+        language=json,
+        numbers=left,
+        numberstyle=\tiny\color{codegray},
+        numbersep=6pt,
+        mathescape=false,               % ← evita el problema del $ (por si acaso)
+        backgroundcolor=\color{backcolour},   % ← imprescindible: pisa mystyle
+        basicstyle=\ttfamily\small,
+        showstringspaces=false,
+        breaklines=true,
+        breakatwhitespace=true,
+        tabsize=2,
+    },
+}
+
+\newtcblisting{vuecode}{
+    listing only,
+    breakable,
+    colback=black!88!white,
+    colframe=black!88!white,
+    arc=1mm,
+    left=2mm, right=2mm, top=1.5mm, bottom=1.5mm,
+    listing engine=minted,
+    minted language=vue,
+    minted options={
+        linenos,
+        fontsize=\small,
+        breaklines,
+        bgcolor=black!88!white,
+        style=monokai,               % ← fuerza el estilo aquí
+    },
+}
+
+\newtcblisting{tscode}{
+    listing only,
+    breakable,
+    colback=black!88!white,
+    colframe=black!88!white,
+    arc=1mm,
+    left=2mm, right=2mm, top=1.5mm, bottom=1.5mm,
+    listing engine=minted,
+    minted language=typescript,
+    minted options={
+        linenos,
+        fontsize=\small,
+        breaklines,
+        bgcolor=black!88!white,
+    },
+}
+
+% --- Headers & footers ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
