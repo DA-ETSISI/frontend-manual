@@ -282,7 +282,9 @@ Pero ahora tenemos otro problema: el botón lo habías diseñado con la idea de 
 
 Por eso, decides aplicar el mismo proceso de abstracción. Sabes que el botón está para que lo presionen, y que cada \textit{click} tiene que lanzar una acción, pero... ¿Qué acción? ¡Ah! ¡Quién sabe! Eso será problema del que instancie el botón, que tendrá que definir la acción que cumple.
 
-Bien, pues así llegamos a la idea detrás de los \textit{props} y los eventos. Diferenciarlos es fácil, solo te tienes que aprender esta regla: si consideramos al componente como una caja, \textbf{\textit{props} es todo lo que entra} y \textbf{eventos todo lo que sale}. Veamos cómo funcionaría con un ejemplo práctico, el de nuestro botón (este código estaría guardado en \path{/path/src/components/MyBeautifulButton.vue}):
+Bien, pues así llegamos a la idea detrás de los \textit{props} y los eventos. Diferenciarlos es fácil, solo te tienes que aprender esta regla: 
+si consideramos al componente como una caja, \textbf{\textit{props} es todo lo que entra} y \textbf{eventos todo lo que sale}. 
+Veamos cómo funcionaría con un ejemplo práctico, el de nuestro botón (este código estaría guardado en \path{/path/src/components/MyBeautifulButton.vue}):
 
 \begin{vuecode}
 <script setup lang="ts">
@@ -318,3 +320,22 @@ Bien, pues así llegamos a la idea detrás de los \textit{props} y los eventos. 
 \end{vuecode}
 
 Ahora, desde el elemento padre que le vaya a llamar:
+
+\begin{vuecode}
+<script setup lang="ts>
+    import BeautifulButton from '@/components/BeautifulButton.vue';
+    let name = "Submit";
+
+    function handleClick(times: number, value: type2) {
+        //Lógica para manejar el click del botón
+    }
+</script>
+
+<template>
+    <div>
+        <!-- Nota cómo pasamos los props al hijo como el que pasa la url de una imagen, o la clase del componente -->
+        <!-- Nota también cómo los eventos se capturan con el @nombre_evento, y se asignan a una función únicamente con su nombre. La función debe tener los mismos paráetros que el evento, en el mismo orden -->
+        <BeautifulButton text="Submit" @clicked="handleClick"/>
+    </div>
+</template>
+\end{vuecode}
