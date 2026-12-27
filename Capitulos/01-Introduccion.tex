@@ -1,0 +1,119 @@
+\chapter{Introducción}
+\label{ch:introduction}
+
+Se bienvenido, mi estimado lector, a la guía de desarrollo Frontend definitiva de la Subdelegación TIC. Como habrás podido leer en el título de esta guía, va a estar muy enfocada a lo que es el desarrollo frontend específicamente con el framework de VueJS y Typescript. 
+Sin embargo, no desesperes: en la subdelegación siempre hemos sido muy permisivos con los frameworks, dejando a cada uno usar el que ya conozca, y eso no va a cambiar. Este manual también te servirá como guía de diseño \textit{frameworkless}, si eres capaz de obviar todas las referencias al código.
+
+Sin mucha más dilación, vamos a ponernos en marcha. 
+
+\section{Creación de tu primer proyecto}
+\label{sec:intr_quickstart}
+Vamos a crear un primer proyecto de prueba, para que vayas viendo cómo funcionan las cosas.
+No te comas mucho la cabeza con el dónde guardarlo y demás, porque no tendrá más recorrido que la extensión propia de este capítulo. Cuando en el \cref{ch:vue} creemos el servidor frontend, lo haremos en un proyecto nuevo. 
+
+Para empezar, necesitarás tener \href{https://nodejs.org/es}{Node.js} instalado en tu sistema. No voy a detenerme a explicar detalladamente el proceso de instalación del software en sí, porque variará sustancialmente en función del sistema operativo que tengas, y además no me fío de que no vaya a cambiar con el tiempo.
+Por ello, te daré un par de directrices simples: no será necesario instalar un gestor de versiones de node, aunque puede venirte bien, y \textbf{es imprescindible} que incluyas \textit{\textbf{npm}} como gestor de dependencias. Si no lo haces, no me hago responsable de las diferencias que puedas encontrar entre tu proyecto y este manual.
+
+\begin{info}
+Este manual se ha hecho con la versión 12.0.2 de Node.js instalada.
+Tener una versión distinta no debería afectar, pero si algo falla y no hay motivo aparente, prueba a cambiar a esta verssión.
+\end{info}
+
+Bien, con eso ya deberíamos estar listos. Créate una nueva carpeta, completamente vacía, en la que alojaremos el proyecto. Después, abre tu terminal de confianza, y navega hasta dicha carpeta. Ahí ejecutarás el siguiente comando:
+
+\begin{terminal}
+user@localhost:~\$ npm init -y
+\end{terminal}
+
+Esto generará un archivo nuevo, llamado \path{package.json}. En él, puedes ver toda la información referente al proyecto de node con el que vamos a trabajar:
+
+\newpage
+
+\begin{json}
+{
+    "name": "test",
+    "version": "1.0.0",
+    "description": "",
+    "main": "index.js",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1"
+    },
+    "keywords": [],
+    "type": "commonjs"
+}
+\end{json}
+
+Cosas que me interesa que veas aquí:
+\begin{enumerate}
+    \item \textbf{name:} nombre de la aplicación que vamos a desarrollar. Como habrás visto, por defecto toma el nombre de la carpeta padre.
+
+    \item \textbf{version:} versión de la aplicación. Se supone que deberías ir increméntandolo acorde al plan de versionado que tengas.
+
+    \item \textbf{description:} completamente secundario. Le puedes añadir una descripción, pero solo aparecerá aquí y no tiene mucha utilidad.
+
+    \item \textbf{main:} punto de entrada de la aplicación. Debe de corresponder con la ruta a un fichero
+
+    \item \textbf{scripts:} pequeños comandos que podremos definirnos para lanzar. Si has trabajado con \textit{bash} o \textit{zsh}, funcionan como los \textit{alias}.
+\end{enumerate}
+
+\begin{advice}
+El parámetro \textit{-y} que le hemos pasado al comando ha hecho que este se salte toda la ejecución interactiva en la que te va pidiendo todos estos datos, y rellene el fichero \path{package.json} con unos valores por defecto. Te invito a iniciar un proyecto nuevo, quitándole el parámetro al comando, para que veas la creación más en profundidad.
+\end{advice}
+
+Bien, pues con nuestro proyecto iniciado, vamos a instalar typescript, y ya de paso hablamos sobre dependencias.
+
+\section{Sobre las dependencias}
+\label{sec:intr_dependencies}
+Cuando un proyecto de programación se hace lo suficientemente grande, se vuelve imposbile abarcarlo entero tú solo. 
+Si en java tuvieras que crear todo el sistema de entrada salida cada vez que iniciaras un proyecto nuevo en vez de escribir \path{import java.io}, o si en python tuvieras que gestionar las matrices en vez de importar \path{numpy}, nadie sería capaz de terminar nada.
+
+Por suerte, todos los lenguajes de programación tienen sus paquetes o dependencias, y alguna manera de gestionarlas: java tiene sus \textit{imports}, así como \textit{gradle} o \textit{maven}; python tiene a \textit{pip} y los mismos \textit{imports}; rust tiene \textit{cargo} y \textit{use}... 
+Cada uno soluciona el problema a su manera, pero todos pueden abstraerse en el mismo concepto: una manera sencilla de reutilizar herramientas que ya han hecho otros para acelerar tu proceso de desarrollo.
+
+Y Node, como era de esperar, no se queda atrás: aquí tenemos al \textit{node package manager}, o \path{npm}. Hay más gestores de dependencias, y no hay más razón de que estemos usando este que la simple comodidad que es el que conozco. 
+No tengo ningún argumento técnico a favor de \path{npm}, ni en contra de los demás, pero como la mejor herramienta es la que ya se conoce, con eso tiramos.
+
+\path{npm} gestiona las dependencias, convenientemente, dentro del mismo \path{package.json} que hemos generado antes. Como el movimiento se demuestra andando, instalaremos nuestras primeras dependencias del proyecto, y así aprovechamos y estudiamos qué es lo que pasa:
+
+\begin{terminal}
+user@localhost:~\$ npm install -D typescript @types/node tsx
+
+added 7 packages, and audited 8 packages in 3s
+found 0 vulnerabilities
+\end{terminal}
+
+\begin{warning}
+Para que este comando funcione, tienes que mantener la terminal en el mismo directorio que antes, cuando creaste el proyecto. Si no lo haces, Node creará un proyecto vacío donde quiera que estés, e instalará ahí las dependencias. Ni que decir tiene que esto nos dará problemas más adelante, por lo que ten cuidado.
+
+PD: Si no has tocado la terminal desde el primer comando, no pasa nada, todo va bien.
+\end{warning}
+
+Bueno, al acabar de ejecutar este comando, notarás que hay cosas que han cambiado. De entrada, deberías ver que se ha creado una nueva carpeta, \path{node_modules}, así como un archivo llamado \path{package-lock.json}.
+
+\begin{terminal}
+user@localhost: ~\$ ls -la
+drwxr-xr-x. 1 user user  82 dic  8 22:13 .
+drwxr-xr-x. 1 user user 450 dic  8 22:18 ..
+drwxr-xr-x. 1 user user 158 dic  8 22:13 node_modules
+-rw-r--r--. 1 user user 313 dic  8 22:13 package.json
+-rw-r--r--. 1 user user 28K dic  8 22:13 package-lock.json
+\end{terminal}
+
+La carpeta \path{node_modules} es el cajón desastre donde Node irá metiendo todo el código que descargues. El archivo \path{package-lock.json} es un registro que el software lleva de todo lo que hay instalado. \textbf{Ninguno de los dos está preparado para que lo manipules. Deja que \path{npm} se encargue de ellos}. Si quieres instalar un nuevo paquete, ejecuta el comando \textbf{npm install}, y si quieres borrarlo, \textbf{npm remove}.
+
+Con respecto a nuestro ya célebre \path{package.json}, verás que este también ha cambiado. Deberías ver un nuevo bloque, llamado \enquote{devDependencies}, con el siguiente contenido:
+
+\begin{json}
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+\end{json}
+
+Si te fijas bien, esos son los tres paquetes que le habíamos dicho que instalara en el comando. Node los tendrá en cuenta, forman parte del registro de tu proyecto, y son fáciles de reconstruir a partir de esas líneas.
+Precisamente por lo fáciles que son de reconstruir, \textbf{ni el package-lock.json ni node\_modules se subirán al repositorio de git}. Igualmente, cuando te descargues un proyecto nuevo, no te olvides de navegar a la carpeta y ejecutar \textbf{npm install}.
+
+\begin{info}
+    Las dependencias que acabamos de instalar están marcadas como \textit{devDependencies}. Esto se consigue añadiendo el argumento \textit{-D} al comando \textbf{npm install}, y significa que esos módulos no se incluirán en la compilación que se envíe a producción. Cuando instalemos paquetes que sí que se usarán en producción, verás que aparecerá un nuevo grupo \textit{dependencies}.     
+\end{info}

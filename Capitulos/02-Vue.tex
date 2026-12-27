@@ -1,0 +1,251 @@
+\chapter{Vue}
+\label{ch:vue}
+
+\textit{Vue} será el framework específico que usemos para montar nuestro servidor \textit{frontend}. Este usa archivos con extensión propia, \path{.vue}, que mezclan HTML, CSS Y JS (TS en nuestro caso) en un mismo lugar, haciéndolo todo más sencillo.
+
+\section{Instalación de Vue}
+\label{sec:vue_Install}
+Empezaremos creando un proyecto vue. Para ello, navegaremos a la carpeta padre en la que vayamos a guardarlo. Ahí ejecutaremos los siguientes comandos:
+
+\begin{warning}
+    Esto funciona como con \textbf{git clone}, si quieres que todos los ficheros del proyecto estén dentro de la carpeta \path{/ruta/padre/vue-test}, tendrás que lanzar el comando en la carpeta \path{/ruta/padre}    
+\end{warning}
+
+\begin{terminal}
+    user@localhost: ~ $ npm create vue@latest
+
+    Need to install the following packages:
+    create-vue@3.xx.x
+    Ok to proceed? (y)
+\end{terminal}
+
+Si por lo que sea ya tenías el paquete \path{create-vue} instalado, el resultado anterior no te saldrá, saltará directamente al \textit{CLI} interactivo que tiene. Si tienes la misma salida que aparece arriba, una vez le des permiso para instalar el paquete, acabarás en el mismo sitio.
+
+Ahora vamos a ir poco a poco:
+\begin{itemize}
+    \item \textbf{Project name:} Nombre del servidor. A nivel realista, solo afecta al nombre de la carpeta que se genere, así como a un \textit{log} que se lance al iniciar el servidor. Por ello, le daremos el nombre del servicio siguiendo el nombrado de una carpeta.
+
+    \begin{danger}
+        Súper, súper importante que \textbf{no haya espacios en el nombre del proyecto}. Usa guiones, \enquote{-}, barras bajas, \enquote{\_}, o juegos con las mayúsculas, pero un espacio puede romper el proyecto
+    \end{danger}
+
+    \item \textbf{Sobre el uso de TypeScript:} haz lo que quieras, si crees que te puedes valer con JavaScript allá tú, pero este manual está hecho contando con TS en el proyecto.
+
+    \item \textbf{Sobre las características a incluir:} como siempre, te voy a recomendar que las mires todas y que decidas por tí mismo, pero por ahora, marca \textit{Router} y \textit{Pinia}.
+
+    \item \textbf{Sobre las funciones experimentales:} si son experimentales suele ser porque no son demasiado estables. No hace falta que marques ninguna.
+
+    \item \textbf{Sobre el código de prueba:} te voy a recomendar que lo aceptes. No es muy extenso, y viene bien para ir entendiendo cómo funciona Vue por dentro.
+\end{itemize}
+
+Bien, una vez atravesados todos estos pasos, el comando debería terminar. Las últimas líneas de la salida deberían ser algo así:
+
+\begin{terminal}
+    Scaffolding project in /ruta/padre/test-vue...
+    Done. Now run:
+
+    cd test-vue
+    npm install
+    npm run dev
+\end{terminal}
+
+Te voy a pedir que ejecutes los dos primeros comandos: la terminal abrirá la carpeta donde tienes el proyecto, e instalará todos los paquetes necesarios; y, en lo que todo se va instalando, vamos a estudiar el \path{package.json}
+
+\begin{json}
+{
+    "name": "test-vue",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "run-p type-check \"build-only {@}\" --",
+        "preview": "vite preview",
+        "build-only": "vite build",
+        "type-check": "vue-tsc --build"
+    },
+    "dependencies": {
+        "pinia": "^4.0.3",
+        "vue": "^3.5.42",
+        "vue-router": "^5.3.1"
+    },
+    "devDependencies": {
+        "@tsconfig/node24": "^24.0.5",
+        "@types/node": "^24.13.4",
+        "@vitejs/plugin-vue": "^6.0.8",
+        "@vue/tsconfig": "^0.9.1",
+        "npm-run-all2": "^9.0.3",
+        "typescript": "~6.0.0",
+        "vite": "^8.2.2",
+        "vite-plugin-vue-devtools": "^8.2.1",
+        "vue-tsc": "^3.3.11"
+    },
+    "engines": {
+        "node": "^22.18.0 || >=24.12.0"
+    }
+}
+\end{json}
+
+Como verás, este \path{package.json} es bastante más complejo que el que habíamos visto en la introducción. Haciendo un poco de esfuerzo, podrás ver muchos patrones que se repiten: tenemos el nombre del proyecto, la versión, las dependecias (tanto de desarrollo como de producción), y los \textit{scripts}. Estos últimos los habíamos pasado antes un poco por alto, porque es ahora que tenemos un proyecto más complejo cuando de verdad van a brillar.
+
+\begin{advice}
+    Como habrás notado, al final del todo, Vue te invita a crear un repositorio de git. Mi recomendación es que lo hagas, sobre todo porque el instalador ya te ha creado un archivo \path{.gitignore} con todo lo que no deberías subir, y está bastante completo.
+
+    Para iniciar el repositorio, ejecuta:
+
+    \begin{terminal}
+        user@localhost: ~ $ git init
+        Inicializado repositorio Git vacio en /ruta/padre/test-vue/.git/
+        
+        user@localhost: ~ $ git add .gitignore
+        
+        user@localhost: ~ $ git commit -m 'init'
+        [master (commit-raíz) 570ee64] init
+            1 file changed, 39 insertions(+)
+            create mode 100644 .gitignore
+    \end{terminal}
+\end{advice}
+
+\section{Los scripts en la aplicación}
+\label{sec:vue_scripts}
+
+Voy a repetirme un poco con respecto a la introducción: si has usado \textit{bash} o \textit{zsh} alguna vez, todo esto te sonará.
+
+Cuando trabajemos con vue (y con Node), vamos a tener que coordinar el IDE con la terminal. Es muy parecido a trabajar con \textit{maven}, si has hecho POO (Si no atiende, que ya lo verás): programaremos la aplicación en \textit{Intellij idea}, pero para \enquote{compilarla} y ejecutarla tendremos que ir a la terminal, con los siguientes comandos:
+
+\begin{terminal}
+    #Empaquetar toda la aplicación en un .jar 
+    user@localhost: ~ $ mvn package
+
+    #Ejecutar el .jar empaquetado
+    user@localhost: ~ $ java -jar /path/to/file.jar
+\end{terminal}
+
+Pues de la misma manera, usaremos la terminal para validar el TS y lanzar nuestro servidor. Iniciaremos cada comando con \textbf{npm run}, y escribiremos el nombre del \textit{script} que corresponda en cada momento. Ya te adelanto que no vamos a usar todos; de hecho, solo vamos a usar estos dos:
+
+\begin{itemize}
+    \item \textbf{dev:} Lanzará la aplicación en desarrollo (no debe ser el punto de entrada de una aplicación en produción). Compilará todo el código, y abrirá los puertos necesarios, mostrándote todo el proceso en la consola.
+
+    \item \textbf{build:} Optimizará y compilará toda la aplicación en JS, creando una versión apta para desplegar.
+
+    \item \textbf{type-check:} Lo añado por si acaso, pero cualquier IDE que se precie suplirá esta función con un LSP de TypeScript. Cabe mencionar que, si bien el servidor se puede lanzar en desarrollo con errores de tipo, bloqueará cualquier compillación en la que no se respeten dichos tipos.
+\end{itemize}
+
+Ahora que todas las dependencias deberían estar instaladas, lancemos nuestro servidor para disfrutar de lo que hemos conseguido hasta ahora:
+
+\begin{terminal}
+    user@localhost: ~ $ npm run dev
+
+    npm notice run test-vue@0.0.0 dev
+    npm notice run vite
+
+    VITE v8.4.2  ready in 735 ms
+
+    Local:   http://localhost:5173/
+    Network: use --host to expose
+    press h + enter to show help
+\end{terminal}
+
+\section{Estructura de Vue}
+\label{sec:vue_structure}
+Si abres el proyecto de Vue (la carpeta que contiene todos los ficheros) con tu IDE de confianza que soporte el desarrollo web, verás que tiene la siguiente estructura:
+\begin{terminal}
+user@localhost: ~ $ ls -la
+drwxr-xr-x. 1 user user  320 dic  9 14:10 .
+drwxr-xr-x. 1 user user   16 dic  9 13:38 ..
+-rw-r--r--. 1 user user   38 dic  9 13:38 env.d.ts
+drwxr-xr-x. 1 user user  128 dic  9 14:12 .git
+-rw-r--r--. 1 user user  396 dic  9 13:38 .gitignore
+-rw-r--r--. 1 user user  329 dic  9 13:38 index.html
+drwxr-xr-x. 1 user user 2,7K dic  9 14:02 node_modules
+-rw-r--r--. 1 user user  740 dic  9 13:38 package.json
+-rw-r--r--. 1 user user 109K dic  9 13:43 package-lock.json
+drwxr-xr-x. 1 user user   22 dic  9 13:38 public
+-rw-r--r--. 1 user user 1,4K dic  9 13:38 README.md
+drwxr-xr-x. 1 user user   94 dic  9 13:38 src
+-rw-r--r--. 1 user user  594 dic  9 13:38 tsconfig.app.json
+-rw-r--r--. 1 user user  139 dic  9 13:38 tsconfig.json
+-rw-r--r--. 1 user user 1004 dic  9 13:38 tsconfig.node.json
+-rw-r--r--. 1 user user  380 dic  9 13:38 vite.config.ts
+\end{terminal}
+
+De aquí, ¿qué es lo que nos interesa en realidad? El fichero \path{package.json}, y las carpetas \path{/public} y \path{/src}. El resto son cosas de Node/Vue, o archivos de configuración que sería raro que tuviéramos que tocar.
+
+En \textbf{/public} hay poca estructura extra. Ahí colocaremos los ficheros que vayamos a servir siempre, característica que por lo general se reduce a imágenes e iconos. 
+Aquí dentro podrás definir la estructura que quieras: podrás crear las subcarpetas que consideres necesarias.
+
+En \textbf{/src}, las cosas se complican un poco. La estructura que encontrarás tampoco es que sea obligatoria, pero sí que es recomendable. Dentro de esta carpeta, la estructura de archivos es la siguiente:
+
+\begin{terminal}
+user@localhost: ~ $ ls -la
+drwxr-xr-x. 1 mrica mrica   94 dic  9 13:38 .
+drwxr-xr-x. 1 mrica mrica  320 dic  9 14:10 ..
+-rw-r--r--. 1 mrica mrica 1,4K dic  9 13:38 App.vue
+drwxr-xr-x. 1 mrica mrica   48 dic  9 13:38 assets
+drwxr-xr-x. 1 mrica mrica   96 dic  9 13:38 components
+-rw-r--r--. 1 mrica mrica  242 dic  9 13:38 main.ts
+drwxr-xr-x. 1 mrica mrica   16 dic  9 13:38 router
+drwxr-xr-x. 1 mrica mrica   20 dic  9 13:38 stores
+drwxr-xr-x. 1 mrica mrica   50 dic  9 13:38 views
+\end{terminal}
+
+\begin{itemize}
+    \item \textbf{\path{App.vue}:} punto de entrada a la web dentro de los ficheros de Vue.Si te fijas bien, no es muy extensa, cosa que es normal, y más ahora que estamos trabajando con distintas URLs (¿te acuerdas de cuando instalamos vue-router?). La idea es enganchar aquí el componente que se encargará de alternar el contenido en función de la URL y nada más, como mucho y si quieres un par de estilos globales.
+
+    \item \textbf{main.ts:} punto de entrada real de la aplicación. Si lo abres, verás que se limita a importar \textit{Pinia} y el fichero \textit{App.vue}, inicializarlo todo, y montar la aplicación.
+
+    \item \textbf{assets:} directorio que guarda los estilos globales de la web. Si lo abres, verás varios archivos \path{.css}. Seguramente tengas que cambiarlos enteros, pero por ahora quiero dirigir tu atención a \path{base.css} en concreto. Verás, entre otras cosas, la definición de variables globales de estilo y una fuente para el texto: las variables serán accesibles desde cualquier parte del proyecto, y la fuente se aplicará en todos lados a menos que especifiques lo contrario. 
+
+    \item \textbf{views:} aquí almacenaremos las \enquote{págians completas}. Ya verás más adelante que aquí las cosas se montan como si fuesen legos, puedes partir cada página en cachitos más pequeños y reutilizables. En ese paradigma, esta es la composición final, la \textit{obra magna} en la que todos los cachitos se coordinan para dibujar el resultado final que verá el visitante.
+
+    Naturalmente, como nos hemos desviado del diseño SPA al introducir un router y varias URLs, cada URL tendrá su correspondiente archivo aquí, en \textit{views}.
+
+    \item \textbf{components:} directorio que guardará nuestras \textit{piezas de lego}, siguiendo la analogía anterior. Aquí guardaremos componentes sueltos y modulares, como pueden ser botones, contenedores, o incluso esqueletos de páginas.
+
+    \item \textbf{router:} únicamente almacena un archivo, \path{index.ts}. En él definiremos todas las URLs que tendrá nuestra página, indicándole qué archivo de \textit{views} corresponder con cada una.
+
+    \item \textbf{stores:} directorio para todo lo relacionado con \textit{pinia}. Dentro de ella, definiremos \textit{stores}, pequeñas cápsulas de información que nos servirán para guardar datos transversales para toda la web en un único lugar centralizado.
+\end{itemize}
+
+\section{Estructura de un fichero .vue}
+\label{sec:vue_fileStructure}
+
+Ya habiendo tratado todo lo que rodea a un proyecto de Vue, solo nos queda hablar de su jugador estrella: sus ficheros de extensión propia. Los necesitaremos para construir todo nuestro frontend. Mientras que \textit{Typescript} irá haciendo sus apariciones estelares aquí y hallá, estos ficheros serán una constante a lo largo de todo el proyecto.
+
+\newpage
+
+Así que empecemos, por el mejor lugar posible además. El esqueleto de un fichero .vue será el siguiente:
+
+\begin{vuecode}
+<script setup lang="ts">
+    //Código Typescript
+</script>
+
+<template>
+    <div class="fondo">
+        <!-- Etiquetas HTML -->
+    </div>
+</template>
+
+<style scoped>
+    /* Estilos CSS */
+</style>
+\end{vuecode}
+
+Como ya he ido anticipando, tenemos un fichero partido en tres grandes bloques:
+
+\begin{itemize}
+    \item \textbf{El código Typescript (\textit{<script>}):} en general no vamos a tocar mucho, y en este capítulo menos. Veremos las cosas básicas que necesito para que puedas crear una página que responda correctamente. Por ahora, quiero que veas los parámetros que se le pasan a la etiqueta: ambos son opcionales, pero conviene ponerlos.
+
+    \begin{itemize}
+        \item \textbf{setup:} indica que el bloque de código se ejecutará cada vez que se instancie el componente (esto es, cada vez que coloquemos la pieza de lego en una composición más grande). La comodidad principal viene de que, al incluirlo, todas las variables que declaremos serán automáticamente accesibles desde el bloque de \textit{<template>}. (\textit{Foreshadowing}: esto tendrá mucho que ver con el que la página se adapte en tiempo real a distintos datos, y que podamos servir a cada usuario lo que tiene que ver)
+
+        \item \textbf{lang:} este parámetro le indicará a Vue qué lenguaje se está usando en el bloque. Que yo sepa, solo están disponibles las opciones \textit{js} y \textit{ts}, para \textit{JavaScript} y \textit{TypeScript} respectivamente, aunque no me he detenido a mirar mucho. Te invito encarecidamente a que uses la opción de \textit{Typescript} (ts).
+    \end{itemize}
+
+    \item \textbf{El código HTML (\textit{<template>}):} aquí dentro construiremos nuestros componentes y, en su máximo exponente, las páginas. El código HTML nos sirve para definir el esqueleto de la página, que después poblaremos con \textit{TypeScript} y adornaremos con \textit{CSS}. Es el eje central del desarrollo, y por el hecho de estar usando vue, tendremos a nuestra disposición toda una serie de modificadores que veremos más adelante.
+
+    \item \textbf{El código CSS (\textit{<style>}):} como verás, vuelve a aparecer un parámetro. En este caso, el \textit{scoped} es omitible, aunque vuelvo a no recomendártelo. Al incluirlo, estamos indicando que todas las reglas que se definan entre esas etiquetas solo tendrán validez dentro del componente.
+
+    Por lo general, es una buena práctica incluir los estilos globales en los ficheros \path{.css} de la carpeta \path{src/assets}, y restringir el uso de estos bloques a lo mínimo necesario: modificaciones exclusivas para este documento. Esto no quiere decir que no vayamos a tener una gran cantidad de clases en estos bloques, solo que esas clases no son de la incumbencia de nadie más que las etiquetas HTML definidas dentro del mismo fichero.
+\end{itemize}

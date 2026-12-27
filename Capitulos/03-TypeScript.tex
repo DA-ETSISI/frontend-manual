@@ -1,0 +1,320 @@
+\chapter{TypeScript}
+\label{ch:typescript}
+
+Hablemos de \textit{TypeScript} (TS de ahora en adelante), el motor que permitirá mover nuestras páginas. Es muy similar a \textit{JavaScript} (JS de ahora en adelante), con la ventaja de que nos permite definir tipados estáticos (en ese sentido, lo puedes pensar como una mezcla entre JS y Java). 
+
+TS es un lenguaje \textit{pre-procesado}: no se compila, porque las tecnologías web son interpretadas, pero tampoco se puede interpretar así como está. Si te acuerdas de lo que cuentan de Java en Fundamentos de Programación (Si lo has dado en Java, claro), es más o menos lo mismo: los ficheros \path{.java} no se pueden interpretar así como así, hay que convertirlos primero en ficheros \path{.class}.
+
+Lo mismo es aplicable en TS: para que un fichero \path{.ts} pueda interpretarse, primero tiene que convertirse en un fichero \path{.js}, y para eso tenemos el módulo \textbf{tsc} (\textbf{T}ype\textbf{S}cript \textbf{C}ompiler).
+
+\section{Tipos en TS}
+\label{sec:ts_types}
+En TS hay tres tipos primitivos: \textbf{number}, \textbf{string} y \textbf{boolean}. Dentro de \textit{number}, meteríamos lo que en java son \textit{int}, \textit{float} y \textit{double}; mientras que \textit{boolean} es una réplica exacta del \textit{boolean} de java; y \textit{string} es como el \textit{String} de java, pero con todas las ventajas de los tipos primitivos.
+
+En toda declaración de variables de TS, hay que definir el tipo de la variable de una de dos maneras: se puede hacer de manera explícita (indicando el tipo, es la mejor aunque sea la más verbosa), o de manera implícita (asignándole un valor en la creación, permitiendo que TSC infiera el tipo).
+
+\begin{tscode}
+//Creación de la variable v de tipo boolean mediante 
+//la asignación explícita de tipos
+let v: boolean; 
+
+//Creación de la variable f de tipo boolean mediante 
+//la asignación implícita de tipos
+let f = false; 
+\end{tscode}
+
+\begin{info}
+    En TS hay dos tipos principales de variables: las que pueden cambiar y las que no. Con la palabra reservada \textit{let}, hemos estado creando variables cuyo valor puede cambiar con el tiempo. Si quisiéramos congelar un cierto valor, en vez de usar \textit{let}, deberíamos haber usado \textit{const} (como el \textit{final} de Java).
+
+    \begin{tscode}
+//Variable que sí puede cambiar
+let mutable: number = 10;
+mutable = 100;
+
+//Constante, que no podrá cambiar
+const fixed: number = 100;
+    \end{tscode}
+
+    TS se comporta como Java: al no tener punteros, hace una mezcla rara entre valores y tipos. 
+    Por ello, declarar una constante de un tipo primitivo implicará que nada de este podrá cambiar; mientras que declarar una constante de un tipo compuesto implicará que esta \textbf{no se podrá reasignar}, pero sus métodos sí que serán accesibles y, por lo tanto, \textbf{la información de la clase sí que podrá cambiar}.
+\end{info}
+
+Un array ya se considera un tipo no primitivo. Su declaración será un tanto extraña: las anotaciones de tipo se realizan como en java, mientras que las asignaciones se pueden acortar mucho. Veamos ejemplos de código:
+
+\begin{tscode}
+//Creamos un array de números vacío
+let myArray: number[] = [];
+
+//Creamos un array de números con valores
+let populatedArray: number[] = [
+    10,
+    20,
+    -15,
+    7.5,
+];
+
+//Los índices se pueden consultar como en java, empezando en 0
+let i0 = populatedArray[1]; // i0 = 10
+let i3 = populatedArray[3]; // i3 = 7.5
+
+//Añadir elementos
+populatedArray.push(150);
+let i4 = populatedArray[4]; // i4 = 150
+
+//Eliminar un cierto elemento es muy complicado.
+//Lo único con un soporte razonable es eliminar el último elemento
+//Es como la pila (o Stack) de java
+populatedArray.pop(); //Elimina el último elemento
+
+//Longitud del array
+let longitud = populatedArray.length;
+\end{tscode}
+
+También hay objetos y clases, de los cuales el que es más probable que usemos es \textit{Date}.
+
+\begin{tscode}
+const date: Date = new Date();
+
+//También hay constructores específicos
+const currentDate = Date.now();
+
+//Y métodos para prácticamente todo lo que puedas querer
+let formatted: string = currentDate.toLocaleString();
+\end{tscode}
+
+Como ya habrás podido ver, sobre todo cuando entramos en materia de clases y funciones predefinidas, hay infinidad de utilidades, y me resultaría imposible cubrirlas todas. Por ello, te invito a ir desarrollando y, cuando te encuentres con alguna problemática, hagas la pertinente búsqueda en internet. 
+Si quieres evitarte horas de buscar en páginas y tutoriales, te diré que a mí me encanta la página \hyperlink{https://www.geeksforgeeks.org/typescript/typescript-tutorial/}{\textit{Geeks for Geeks}}, me parece que para estas cosas es muy completa, y lo tienen todo muy bien explicado. Si tienes algún problema puntual y específico, también puedes consultarle a tu LLM de confianza, como TS está tan extendido, tienen una buena base de conocimiento, y suelen funcionar bastante bien.
+
+Volviendo al tema: veamos las \textbf{interfaces}.
+
+Estas son un conjunto de normas que definen cómo estará construido un objeto de cara al exterior. Para no entrar en mucho detalle sobre cómo funciona TS por dentro, vamos a decir que son una manera de agrupar una serie de datos.
+
+En nuestro proyecto Vue, las definiremos en ficheros \path{.ts} externos, y luego las referenciaremos en los distintos componentes. Para una aplicación de formularios, una interfaz que guarde los datos de cada uno de los formularios registrados (\path{Form.ts}) podría ser:
+
+\begin{tscode}
+export interface Form {
+    email?: string,
+    form_type: number,
+    subject: string,
+    description: string,
+}
+\end{tscode}
+
+Como el formulario puede ser rellenado de manera anónima, no siempre vamos a tener un e-mail. Podríamos jugar a dejar el campo del e-mail vacío para representar que el formulario es anónimo, pero, por un lado, eso no nos servirá con todos los tipos, y por el otro, TS ya tiene una manera de gestionarlo: el \textit{undefined}.
+
+Este tiene sus similitudes con el \textit{null} de Java, en el sentido de que representa algo que no existe. Así, si quisiéramos ahora acceder al valor de \textit{email}, TS nos obigaría a comprobar que existe. Esto se puede hacer de dos maneras, como verás en el código referenciado del componente Vue;
+
+\begin{vuecode}
+<script setup lang="ts">
+    //Importa la interfaz como un tipo 
+    import type { Form } from '@/path/Form';
+
+    //Crea el array, e instancia un formulario
+    const forms: Form[] = [
+        { email: "test@mail.com", form_type: 1, subject: "Test subject", description: "This is a test complaint" },
+    ];
+
+    //Uso del formulario
+    const single: Form = forms[0];
+    const subject: string = single.subject;
+    const form_type: number =  forms[0].form_type;
+
+    //Comprobaciones de email
+    //Este bloque devolverá true si email != undefined
+    if(single.email) {
+        const realEmail: string = single.email;
+    }
+
+    //Podemos asignar un tipo doble, que es lo que hace el '?' en la definición de la interfaz
+    const doubleType: string | undefined = single.email;
+
+    //Podemos juntar la comprobación en la misma línea
+    //En caso de que email == undefined, la variable tomará el valor "This email does not exist"
+    const checkeEmail: string = single.email || "This email does not exist";
+</script>
+
+<template>
+</template>
+\end{vuecode}
+
+\section{Funciones}
+\label{sec:vue_functions}
+
+Todo lenguaje que se precie tiene que tener funciones. Sirven tanto para reutilizar código, y no tener que andar escribiendo todo el rato una lógica que no hace más que repetirse, como para definir puntos de entrada a nuestro programa para eventos que vengan de arriba.
+
+En TS, hay dos maneras de hacer funciones: la común y aburrida, y la cutre pero divertida. 
+
+\begin{tscode}
+//Forma común y aburrida de hacer funciones:
+//usamos la sintaxis de TS
+function test() {
+    console.log("This is a test function");
+    return undefined;
+}
+
+//La forma cutre pero divertida:
+//Creamos una variable (constante por favor, que si no se puede liar mucho), y le asignamos la referencia a una función anónima
+const test2 = () => {
+    console.log("This is the fun way of making a function");
+    return undefined;
+}
+
+//Ambas funciones se invocan igual, así que usa la que quieras
+test();
+test2();
+\end{tscode}
+
+Ahora bien, como en todos los demás lenguajes, una función sola no suele llegar muy lejos. Necesitaremos pasarle datos, para que opere con ellos.
+
+Estos parámetros también deben ir tipados, como se muestra a continuación:
+
+\begin{tscode}
+//Voy a hacerlo de las dos formas, para que veas que da igual
+function testArguments(arg1: string, arg2: Form) {
+    console.log("Form was sent because of", arg2.subject);
+}
+
+const coolArgument2 = (arg1: string, arg2: Form) => {
+    console.log("Cool form was sent because of", arg2.subject);
+}
+
+//Se las llama como siempre
+const form: Form = { email: "test@mail.com", form_type: 1, subject: "Test subject", description: "This is a test complaint" };
+
+testArguments("malo", form);
+coolArguments("bueno", form);
+\end{tscode}
+
+Y, como en todos los demás lenguajes, las funciones pueden devolver valores. TS no te obliga a definir los valores de retorno, pero por temas de consistencia suele ser buena idea (Para tí es obligatorio, que no sabes quién más va a tener que tocar tu código en el futuro)
+
+\begin{tscode}
+//El tipado de la devolución funciona como los demás, con ':' seguidos del tipo. En este caso, los ':' irán después de los paréntesis
+function totallyFake(): boolean {
+    return false;
+}
+
+const totallyTrue = (): boolean => {
+    return true;
+}
+
+let a: boolean = totallyFake();
+let b: boolean = totallyTrue();
+\end{tscode}
+
+Por último, me gustaría tratar el tema de las funciones asíncronas. Esto será temario más bien para cuando nos pongamos con el \textit{backend}, pero viene bien que lo sepáis.
+
+TS se ejecuta de forma secuencial. Esto quiere decir que solo hay un flujo del programa, y que todas las instrucciones que se vayan ejecutando tienen que ser instantáneas. Sin embargo, una visión así es completamente idealista, sobre todo teniendo en cuenta que, en el desarrollo web, hay muchas partes que no dependerán de nosotros.
+Tendremos latencias que vienen de la red, de lo que pueda tardar el servidor en responder, de las bases de datos... Y al final, hay muchas veces en las que ese flujo de código se va a romper.
+
+Por eso nacieron las funciones \textit{async}, y las instrucciones \textit{await}. Estas se basan en tipos de respuesta \textit{Promise<T>}, que implican un \enquote{\textit{te devuelvo el flujo para no dejarte la máquina pillada esperando, pero es que ahora no tengo el dato que necesitas, así que yo te juro y prometo que lo tendré en algún momento, pregúntame luego}}.
+
+Por lo general, cada vez que las usemos, necesitaremos la información que devuelven, y no podremos continuar la ejecución hasta que tengamos esos datos. Para eso tendremos la instrucción \textit{await}, que, en respuesta a lo anterior, diría un \enquote{\textit{Yo te perdono, no te preocupes, y te agradezco la oferta, pero es que no puedo seguir si no tengo ese dato, por eso voy a parar yo el flujo hasta que me lo des}}
+
+Así, ya sin el símil tonto, se usarían de esta manera:
+
+\begin{tscode}
+function possiblyFake(): Promise<boolean> {
+    //Computación asíncrona súper complicada
+    //Acabará devolviendo un valor booleano
+}
+
+//Si se nos olvida el "await", TS debería quejarse, porque el objeto que devuelve la función dejaría de ser de tipo boolean, para pasar a ser de tipo Promise<boolean>
+const needTheData = async (): boolean => {
+    const value: boolean = await possiblyFake();
+    return value;
+}
+\end{tscode}
+
+No te preocupes mucho si no has terminado de entender este código, porque mientras no veamos nada de backend no lo vamos a usar. Tan solo quería que lo vieras al menos una vez, para que te sonase.
+
+\section{Referencias de Vue}
+\label{sec:vue_references}
+
+Bien, con todo esto visto, ya deberías tener los conocimientos suficientes para desarrollar prácticamente cualquier código TS que el frontend necesite. Sin embargo, todavía hay un pequeño detalle, una tontería, que es la que va a permitir que el HTML y el TS se comuniquen, desencadenando toda la magia.
+Así pues, te doy la bienvenida a las \textit{Vue-refs}
+
+\begin{vuecode}
+<script setup lang="ts">
+    import { ref } from 'Vue'
+
+    //Creamos un objeto con datos que vayamos a usar en el HTML
+    //Será una constante porque lo que vamos a hacer en realidad es crear un wrapper
+    //Nosotros lo usaremos como una variable más, pero en realidad es un poco distinto
+    //Por eso no pondremos anotaciones de tipo aquí
+    //El objeto secondsPassed almacenará un valor numérico (entre <>), cuyo valor inicial será 0 (por ser el valor establecido entre paréntesis)
+    const secondsPassed = ref<number>(0);
+
+    function secondsElapsed() {
+        //Como en realidad estamos envolviendo el valor dentro de una clase, dicho valor estará dentro del atributo "value" (de ahí el .value)
+        secondsPassed.value += 1;
+    }
+
+    //Función de JS que programa la invocación de un método cada vez que pasen X milisegundos (en este caso, 1000ms = 1s);
+    setInterval(secondsElapsed, 1000);
+</script>
+
+<template>
+    <div>
+        <h1>Segundos que han pasado desde que se cargó la página</h1>
+
+        <!-- Vue nos permite referenciar los valores del código en partes del HTML mediante estas dobles llaves -->
+        <!-- Cada vez que secondsPassed cambie de valor, ese nuevo valor se verá refreflado en la página -->
+        <p> {{secondsPassed}} </p>
+
+        <!-- También se puede hacer acompañándolo con texto -->
+        <p> Number of seconds: {{secondsPassedq}} </p>
+    </div>
+</template>
+\end{vuecode}
+
+\section{Props y eventos}
+\label{sec:vue_propsAndEvents}
+
+Volviendo a lo que comentábamos en el capítulo anterior, Vue está muy pensado para que lo montes \textit{a cachitos}, como si fueran piezas de lego. Sin embargo, hay veces en las que una pieza, si bien la misma en forma, deberá mostrar información distinta en función del contexto en el que se encuentre; y de igual manera variará la interpretación de sus acciones.
+
+Por ponerte un ejemplo en el que se vea bien: has hecho un botón. Es el botón más bonito del mundo, has gastado todos tus tokens de Claude en él, y quieres sacarle provecho: vas a ponerlo por toda la página, hasta que los usuarios se aburran de él. Se lo encontrarán hasta en la sopa.
+
+Sin embargo, aunque la apariencia visual del botón siempre sea la misma, no es lo mismo el botón que usan para iniciar sesión, que el que usan para subir un archivo, que el que usan para eliminar su cuenta. Si en todos se leyera \textit{envíar}, nuestros usuarios acabarían algo descuadrados: pensarían, con toda la razón del mundo, que la página está mal.
+
+Por ello, se te ocurre una idea: haremos que el botón sea el mismo, pero el texto que lleve dentro lo vamos a abstraer. Crearemos una variable, y haremos que se renderice el contenido de esa variable, a sabiendas de que nos tocará darle un valor cada vez que lo instanciemos.
+
+Pero ahora tenemos otro problema: el botón lo habías diseñado con la idea de que fuera el botón de iniciar sesión, pero eso ahora ya no tiene por qué aplicarse. Ningún usuario puede borrar su cuenta, porque el backend se cree que están iniciando sesión. Sin embargo, y a pesar de que esta podría ser una técnica muy lucrativa al permitirte quedarte con todos sus datos para siempre, no es una muy buena práctica: tarde o temprano te acabaría cayendo una demanda.
+
+Por eso, decides aplicar el mismo proceso de abstracción. Sabes que el botón está para que lo presionen, y que cada \textit{click} tiene que lanzar una acción, pero... ¿Qué acción? ¡Ah! ¡Quién sabe! Eso será problema del que instancie el botón, que tendrá que definir la acción que cumple.
+
+Bien, pues así llegamos a la idea detrás de los \textit{props} y los eventos. Diferenciarlos es fácil, solo te tienes que aprender esta regla: si consideramos al componente como una caja, \textbf{\textit{props} es todo lo que entra} y \textbf{eventos todo lo que sale}. Veamos cómo funcionaría con un ejemplo práctico, el de nuestro botón (este código estaría guardado en \path{/path/src/components/MyBeautifulButton.vue}):
+
+\begin{vuecode}
+<script setup lang="ts">
+    import { ref } from 'Vue'
+
+    //Definimos los props
+    const props = defineProps<{
+        text: string,
+        ...
+    }>();
+
+    //Definimos los emits (por dentro son eventos que emitimos, a los que se suscribirán los elementos superiores o padres)
+    const emit = defineEmits<{
+        clicked: [value: number, param2: type2]
+        ...
+    }>();
+    
+    let times: number = 0;
+    function buttonClicked() {
+        times++;
+        //Lanzamos el evento, para todo aquel que esté suscrito
+        emit('clicked', times, val2);
+    }
+</script>
+
+<template>
+    <!-- Como ves, el componente button también tiene sus eventos, esta vez preestablecidos -->
+    <!-- Para suscribirse a un evento, que es lo que estamos haciendo aquí, usaremos el '@' -->
+    <button @click="buttonClicked">
+        {{props.text}}
+    </button>
+</template>
+\end{vuecode}
+
+Ahora, desde el elemento padre que le vaya a llamar:
