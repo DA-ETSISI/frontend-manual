@@ -1,0 +1,71 @@
+\chapter{Templates}
+\label{ch:templates}
+
+Hablemos ahora del esqueleto de nuestras páginas: el HTML. 
+Aquí empezamos a tener un problema curioso, y es que empieza a haber bastante solapamiento con el capítulo anterior:
+¿No sería coherente explicar aquí el contenido dinámico de los \textit{refs}? ¿No se podría explicar aquí todo el follón de pasar información arriba y abajo con los \textit{props} y los eventos? 
+Además, también hay mucho solapamiento con el CSS, que veremos en el próximo capítulo. 
+
+Al final, la decisión más coherente es explicarte aquí todo lo que no quedó explicado anteriormente, y del solapamiento con el CSS ya nos preocuparemos cuando hablemos del CSS.
+
+\section{Componentes HTML}
+\label{sec:templates-html}
+Dentro de las etiquetas \textit{template}, incluiremos todo lo que corresponda al diseño de la sección concreta. Esto puede ser el
+componente que estemos desarrollando, o la maquetación final de la página. Por ello, no incluiremos etiquetas del tipo \textit{<header>},
+ni \textit{<footer>}, ni \textit{<script>}, ni \textit{<style>}...
+Nos limitaremos a las etiquetas más típicas, como \textit{<div>}, \textit{<button>}, \textit{<img>}, \textit{<input>} o \textit{<p>}.
+
+Dentro del bloque de \textit{<template>}, solo podrá haber una etiqueta raíz, que, por obvias razones, la mayoría de las veces será un \textit{<div>}. Sin embargo, esto ha cambiado a partir de \textit{Vue 3}, versión en la que se añadió soporte a tener múltiples elementos en la raíz de un \textit{template}.
+
+Y, en el fondo, eso es todo lo que hay que contar específicamente de Vue a nivel de los componentes HTML que soporta. Hay un par de
+parámetros raros que se les pueden pasar a los bloques, pero esos los trataremos en la siguiente sección. Todo lo demás, en lo que respecta
+a etiquetas HTML, cualquier manual que puedas encontrar te servirá.
+
+\section{Parámetros específicos}
+También llamados directivas, son la manera que tiene Vue de facilitarnos la vida con respecto a funcionalidades comunes. 
+Veamos unas cuantas:
+
+\begin{itemize}
+\item \textbf{v-for:} Te permite definir elementos que se renderizarán una serie de veces en función de un array. Por poner un ejemplo, piensa en el caso de los formularios que hablábamos antes: una vez recuperemos los formularios del servidor (que ya veremos cómo ocurre cuando hablemos de backend), lo que tendremos en nuestro TS local será un array de objetos tipo \path{Form}. No hay manera de saber de antemano, en tiempo de compilación, cuántos componentes div hay que mostrar (suponiendo que vamos al orden de 1 div / formulario). Por eso, lo que haremos será definir un div genérico, y dejar que Vue lo duplique y rellene con toda la información.
+
+\begin{vuecode}
+<script setup lang="ts">
+    import { ref } from 'Vue';
+    const forms = ref<Form[]>([
+        {template form info},
+        ...
+    ]);
+</script>
+
+<template>
+    <!-- Asumimos que un usuario sólo puede rellenar un formulario por el bien del ejemplo (Todoslos formularios deben tener un identificador único) -->
+    <!-- En el momento de renderizarse, vue generará un contenedor "parent" por cada elemento que haya en nuestro array de formularios. Además, si el array se modifica después de ser renderizado, Vue actualizará el HTML -->
+    <div class="parent" v-for="form in forms" :key="form.email">
+        <h1> {{form.subject}} </h1>
+        <p> de: {{form.email}} </p>
+        <p> {{form.description}} </p>
+    </div>
+</template>
+\end{vuecode}
+
+\item \textbf{v-if:} va de la mano con el \textbf{v-else-if} y \textbf{v-else}. Vue creará y destruirá todos los componentes que vayan con estas etiquetas en función de si se cumple la condición. Vienen muy bien para temas de privacidad, porque imposibilitan que un atacante pueda ver la información renderizada (Aunque no se muestre, si aparece en el DOM, el atacante podría copiar el contenido y pegarlo en un archivo sin los estilos para verlo).
+
+\begin{vuecode}
+<script setup lang="ts">
+    import { ref } from 'Vue';
+    const check1 = ref<boolean>(true);
+    const check2 = ref<boolean>(true);
+</script>
+
+<template>
+    <!-- Es importante en caso de usar v-if y sus derivados, que cada v-else y v-else-if deve estar seguido del anterior y a la misma altura que este -->
+    <div>
+        <h1 v-if="check1 && check2"> Everything OK </h1>
+        <h1 v-else-if="!(check1 || check2)"> Everything FAILS </h1>
+        <h1 v-else> Something went wrong </h1>
+    </div>
+</template>
+\end{vuecode}
+
+\item \textbf{v-show:} Hace lo mismo que el v-if, mostrar u ocultar el contenido en función de una condición, pero con un matiz: si v-if creaba y eliminaba el HTML, v-show se limitará a enseñarlo u ocultarlo usando CSS. Esto es muy útil para mejorar el rendimiento, pero es horrible en cuando a privacidad y seguridad, porque - como se ha mencionado antes - un bloqueo CSS es fácil de esquivar.
+\end{itemize}
